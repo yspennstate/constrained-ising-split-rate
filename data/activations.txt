@@ -1,0 +1,6 @@
+3 3 1 E N from S (max):9.9  max over cube:11.8  bound 2dR^2=54
+3 3 2 E N from S (max):8.7  max over cube:11.0  bound 2dR^2=54
+3 6 1 E N from S (max):55.1  max over cube:63.5  bound 2dR^2=216
+3 6 2 E N from S (max):48.4  max over cube:60.6  bound 2dR^2=216
+3 10 1 E N from S (max):161.2  max over cube:201.7  bound 2dR^2=600
+3 10 2 E N from S (max):139.6  max over cube:194.8  bound 2dR^2=600

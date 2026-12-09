@@ -1,0 +1,593 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title[Split rate of the low-density constrained Ising model]{The split rate of the low-density constrained Ising model: an exponential first-split law and stationary split intensity on $\mathbb Z^d$, $d\ge3$}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+In the constrained Ising model on $\mathbb Z^d$, $d\ge3$, a site with $k\ge1$ occupied neighbours is born at rate $pf(k)$ and dies at rate $(1-p)f(k)$, where $f(k)=1+(h-1)(k-1)$ and $1\le h\le2$; Aldous's per-edge clock is $h=2$ and the per-site clock of Pillai and Smith is $h=1$. Start from one occupied site and let $\tau_R$ be the first time there are exactly two occupied sites at sup-distance at least $R\ge3$. We prove $\sup_t|\Pb(p^2\tau_R>t)-e^{-\kappa_Rt}|\le C_dp(1+R^2)$ for $0<p\le1/2$, where $\kappa_R$ is an explicit combination of escape probabilities of a random walk on $\{|x|_1\ge2\}$ that is killed at rate $\theta=2h/(h+2)$ for each of its neighbours adjacent to the origin, and $\kappa_R\downarrow\kappa>0$ with $\kappa_R-\kappa=O(R^{2-d})$. In the Bernoulli-$p$ stationary process, the intensity of marked splits (separated splits of a single particle into two, defined in Section~\ref{sec:marked}), per site and unit time, is $p^3(\kappa_R+O((pR^{2d})^{1/(d+1)}))$, and the time-reversed merges have the same intensity. For $h=2$, $\kappa=d/(G(0)-1)$ with $G$ the lattice Green function, so $\kappa=5.8096068761\ldots$ in $d=3$; Jack, Mayer and Sollich obtained this constant (as $5.80961$) and the exponential law non-rigorously; for $h=1$ an interval computation gives $\kappa=4.8546699433\ldots$. The joint law of splits and merges along a stationary lineage, which Aldous's problem asks for, is not determined here.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The model and the question}
+Fix $d\ge3$, $1\le h\le2$ and $0<p\le1/2$, and put $f(0)=0$ and $f(k)=1+(h-1)(k-1)$ for $k\ge1$. For $\eta\in\{0,1\}^{\mathbb Z^d}$ and $x\in\mathbb Z^d$ let $k_x(\eta)$ be the number of occupied neighbours of $x$. In the constrained Ising model each site $x$ is refreshed at rate $f(k_x(\eta))$, that is, its spin is replaced by an independent Bernoulli$(p)$ variable. Thus a vacant site becomes occupied at rate $pf(k_x)$ and an occupied site becomes vacant at rate $(1-p)f(k_x)$, and a site without occupied neighbours does not change. Since $f(k_x)$ does not depend on the spin at $x$, the product Bernoulli$(p)$ measure $\pi_p$ is reversible (Section~\ref{sec:construction}).
+
+For $h=2$ we have $f(k)=k$: for each edge $(v,w)$ with $v$ occupied, $w$ becomes vacant at rate $1-p$ and occupied at rate $p$. This is the constrained Ising model of Aldous's lecture~\cite[slide~16]{AldSlides}. Up to the time change by the factor $1-p$ and $c=p/(1-p)$, it is also the original Fredrickson--Andersen one-spin facilitated model~\cite{FA84} in the form used by Jack, Mayer and Sollich, with rates $c$ and $1$ proportional to the number of up neighbours~\cite[Section~1.1, (2)]{JMS06}. For $h=1$ a site with at least one occupied neighbour is refreshed at rate one; this is the continuous-time version of the kinetically constrained Ising process of Pillai and Smith, who choose a uniform vertex and resample it from Bernoulli$(p)$ if it has an occupied neighbour~\cite[Section~1]{PS17}. The family $1\le h\le2$ interpolates between the two clocks with the one-neighbour rate fixed.
+
+At low density an isolated particle cannot die. It moves by giving birth to a neighbour that survives while the parent dies, which happens at rate of order $p$, and it splits into two particles that move apart at rate of order $p^2$~\cite[slide~17]{AldSlides}. Aldous asked whether, as the density tends to zero, the time-rescaled lineages (splits and merges) of the particles around a stationary reference particle converge in finite-dimensional distributions to a limit in which splits and merges along each lineage occur at the times of Poisson(1) point processes, recursively, after a suitable time rescaling~\cite{AldOP}. This is his Problem~A, stated on $\mathbb Z^3$ for Aldous's clock and for a coalescing branching random walk. We do not solve it. We identify the time normalisation of the splits for both clocks, prove that the first separated split of a single particle is asymptotically exponential with a quantitative error bound, and compute the stationary intensity of separated splits and merges.
+
+\subsection{The killed walk and the constants}
+Write $|x|_1$, $|x|$ and $|x|_\infty$ for the $\ell^1$, Euclidean and sup norms and $e_1,\dots,e_d$ for the unit vectors. Let
+\[
+ A=\{x:|x|_1=1\},\qquad D=\{x:|x|_1\ge2\},\qquad S=\{x:|x|_1=2\},\qquad \theta=\frac{2h}{h+2}\in[\tfrac23,1],
+\]
+and for $x\in D$ let $n(x)$ be the number of neighbours of $x$ in $A$; thus $n(x)=0$ unless $x\in S$, $n(2e_1)=1$ and $n(e_1+e_2)=2$. The \emph{$\theta$-walk} is the continuous-time Markov chain on $D$ that jumps to each neighbour in $D$ at rate $1$ and is killed at rate $\theta$ for each neighbour in $A$. For an integer $R\ge3$ and $x\in D$ let $H_R(x)$ be the probability that the $\theta$-walk started at $x$ reaches $\{|y|_\infty\ge R\}$ before it is killed, and let $H(x)$ be the probability that it is never killed. Put
+\[
+ \kappa_R=d\theta\big[H_R(2e_1)+(2d-2)H_R(e_1+e_2)\big],\qquad
+ \kappa=d\theta\big[H(2e_1)+(2d-2)H(e_1+e_2)\big].
+\]
+These depend on $d$ and $h$; when the dependence on $h$ matters we write $\kappa(h)$. Let $G(x)=\sum_{n\ge0}\Pb(X_n=x)$ be the Green function of discrete-time simple random walk $(X_n)$ on $\mathbb Z^d$ started at $0$.
+
+\begin{proposition}\label{prop:constants}
+Let $d\ge3$ and $1\le h\le2$.
+\begin{enumerate}
+\item $H_R\ge H_{R+1}\ge H$ on $D$, $\kappa_R\downarrow\kappa$, and $0\le\kappa_R-\kappa\le C_dR^{2-d}$ with $C_d$ not depending on $h$.
+\item $\kappa\ge\theta\,\kappa(2)>0$ and $\kappa(2)=d/(G(0)-1)$; moreover $[H_R(2e_1)+(2d-2)H_R(e_1+e_2)]/(2d-1)\ge c_d:=\kappa(2)/(d(2d-1))$.
+\item $H(2e_1)$ and $H(e_1+e_2)$ solve the $2\times2$ linear system~\eqref{eq:system} with coefficients given by values of $G$.
+\end{enumerate}
+\end{proposition}
+
+For $d=3$, $G(0)=1.5163860591\ldots$ is Watson's integral~\cite{Wat39}, and
+\[
+ \kappa(2)=\frac{3}{G(0)-1}=5.8096068761\ldots,\qquad \kappa(1)=4.8546699433\ldots;
+\]
+the enclosures $5.8096068761<\kappa(2)<5.8096068763$ and $4.8546699432<\kappa(1)<4.8546699434$ are proved by interval arithmetic (Remark~\ref{rem:certificate}).
+
+\subsection{Results}
+All constants $C_d,C'_d,C''_d,c_d,c'_d$ below depend only on $d$, and $C_d$ may change from line to line; in particular they do not depend on $h\in[1,2]$, $p\in(0,1/2]$ or $R$.
+
+\begin{theorem}\label{thm:first}
+Let $d\ge3$, $1\le h\le2$, $0<p\le1/2$ and let $R\ge3$ be an integer. Start the process from a single occupied site and let $\tau_R$ be the first time at which there are exactly two occupied sites and their sup-distance is at least $R$ ($\tau_R=\infty$ if this never happens). Then
+\[
+ \sup_{t\ge0}\big|\Pb(p^2\tau_R>t)-e^{-\kappa_Rt}\big|\le C_d\,p(1+R^2) .
+\]
+In particular $p^2\tau_R$ converges in law to the exponential distribution with rate $\kappa$ when $p\to0$, $R\to\infty$ and $pR^2\to0$.
+\end{theorem}
+
+For the stationary statement let $(\eta_t)_{t\in\mathbb R}$ be the stationary process with $\eta_t\sim\pi_p$. A \emph{candidate split} is a birth at a site $z$ at a time $t$ such that, just before $t$, $z$ has exactly one occupied neighbour $y$, and $y$ together with one further site $w$ forms a connected component of exactly two occupied sites; just after $t$ the component $\{w,y,z\}$ is a path of three sites with $z$ an endpoint. It is a \emph{marked split} if, in addition, the pair $\{y,w\}$ had been created from a single particle by a birth, with no other change near the pair and no other particle coming within $\ell^1$-distance $2$ in between; and if, after $t$, the first change near the family is the death of the middle site $y$, after which the family reaches exactly two particles at sup-distance at least $R$ before it returns to a single particle or comes within $\ell^1$-distance~$2$ of another particle. The precise definition is in Section~\ref{sec:marked}. A \emph{marked merge} is the image of a marked split under time reversal: a death of an endpoint of a three-site path, which leaves a pair that next loses one of its sites, and which in the past arose from two particles at sup-distance at least $R$ that came together (Section~\ref{sec:marked}).
+
+\begin{theorem}\label{thm:stationary}
+Let $d\ge3$, $1\le h\le2$, $0<p\le1/2$ and let $R\ge3$ be an integer. For every site $z$ and $T>0$ the expected number of marked splits at $z$ during $(0,T]$ equals $I_{p,R}\,T$, where $I_{p,R}$ does not depend on $z$ or $T$, and
+\[
+ \Big|\frac{I_{p,R}}{p^3}-\kappa_R\Big|\le C_d\,(pR^{2d})^{1/(d+1)} .
+\]
+The expected number of marked merges at $z$ during $(0,T]$ is also $I_{p,R}T$.
+\end{theorem}
+
+Dividing by the density $p$ of occupied sites and measuring time in units of $p^{-2}$, the intensity of marked splits, and of marked merges, per occupied site and unit rescaled time tends to $\kappa$ when $p\to0$, $R\to\infty$ and $pR^{2d}\to0$, for example for $R=\lceil\log(1/p)\rceil$. This is a first-moment statement. It does not say how the events are distributed along the lineage of a typical particle, which is what Aldous's Problem~A requires.
+
+\begin{remark}[Forward genealogy]\label{rem:bbm}
+Theorem~\ref{thm:first} suggests the following picture of the population started from one particle, which we state as a conjecture and do not prove. Take $R=R(p)\to\infty$ with $pR^2\to0$, resolve each family into two single particles at its own first separated split, and multiply positions by $\sqrt p$. Then on bounded intervals of rescaled time $p^2t$ the split times, the genealogical tree and the rescaled positions should converge jointly to binary branching Brownian motion with branching rate $\kappa$ and covariance $sI_d$ at rescaled time $s$. The diffusion constant is consistent with the dynamics: a single particle jumps to each neighbour at rate $(1-b_p)p/2$ (see~\eqref{eq:bp}), so each coordinate has variance $p\,t(1+o(1))$ at microscopic time $t$, that is $s/p$ at rescaled time $s$. In particular the number of particles at rescaled time $s$ should be asymptotically geometric, $\Pb(E=k)\approx e^{-\kappa s}(1-e^{-\kappa s})^{k-1}$, the law derived non-rigorously by Jack, Mayer and Sollich~\cite[(86)--(87)]{JMS06}; simulations agree with it (Remark~\ref{rem:population}). Two siblings at distance $R$ meet again with probability $O(R^{2-d})$. What a proof needs is discussed in the Open problems section.
+\end{remark}
+
+\subsection{Relation to earlier work}
+Jack, Mayer and Sollich~\cite{JMS06} treated the case $h=2$ by a physical argument. In their Section~4.3 they derived the branching rate $\lambda=d[\mathcal P_d(2e_1)+2(d-1)\mathcal P_d(e_1+e_2)]c^2$~\cite[(85)]{JMS06}, in which $\mathcal P_d$ is the probability that a random walk never reaches a neighbour of the origin; this is $\kappa(2)$, since for $\theta=1$ the $\theta$-walk is simple random walk killed on $A$. They denote this constant by $\kappa_d$ and state the exponential law $\chi_2(t)=\exp(-\kappa_dc^2t)$ for the probability that no irreversible branching has occurred by time $t$~\cite[(84)]{JMS06}. They gave the value $5.80961$ in $d=3$, the formula $\mathcal P_d(x)=1-G(x)/G(e_1)$ in Bessel-integral form and the values $\mathcal P_3(2,0,0)\approx0.50166$ and $\mathcal P_3(1,1,0)\approx0.35872$~\cite[(B.5)--(B.7)]{JMS06}, and the geometric law of the number of defects~\cite[(86)--(87)]{JMS06}. They state that their exact mappings apply only to the model with rates proportional to the number of up neighbours, that is $h=2$~\cite[Section~1.1]{JMS06}. Section and equation numbers of~\cite{JMS06} refer to its arXiv version. Pillai and Smith~\cite{PS17} proved that the mixing time of the discrete-time process with $h=1$ on the torus $(\mathbb Z/L\mathbb Z)^d$, $d\ge3$, with $n=L^d$ sites and $p=c/n$ is between $C_1n^3$ and $C_2n^3\log n$ (\cite[Theorem~2]{PS17} in the numbering of arXiv:1501.05263v1); their heuristic~(4) in Section~2.1 says that it takes $O(n^3)$ steps to go from one particle to two non-adjacent ones, which is the order $p^{-2}$ in continuous time per site. In the proof of their Lemma~4.1 they compute the expected number of steps from one occupied site until there are three occupied sites (which then form a path), $n^3/(c^2m(m-1))+O(n^2)$ on an $m$-regular triangle-free graph with $n$ vertices and $p=c/n$, and write its law as a mixture of two geometric laws~\cite[(4.7)--(4.8) in arXiv:1501.05263v1]{PS17}; this is the discrete-time analogue of the first stage of the trial decomposition of Section~\ref{sec:founder}. Their second paper~\cite{PS19} treats $d=2$. For the stationary process with $h=1$, Cancrini, Martinelli, Roberto and Toninelli~\cite[Theorem~6.4 of the arXiv version]{CMRT08} proved that in $d\ge3$ the spectral gap lies between $C^{-1}q^2$ and $Cq^{1+2/d}$, where $q$ is the density of facilitating sites, and Shapira~\cite[Theorem~1.1]{Sha20} proved the upper bound $Cq^2$; so the gap is of order $q^2$, the time scale $p^{-2}$ of the splits here. Hartarsky, Martinelli and Toninelli~\cite{HMT22} studied a coalescing and branching exclusion process related to this model; they recovered the mixing results of Pillai and Smith and improved them to $\ell^k$-mixing for $k\ge2$ and to more general graphs. Martinelli, Shapira and Toninelli~\cite{MST25} survey what is known about the one-facilitated model out of equilibrium, including the evolution from finitely many infections (in one dimension). For kinetically constrained models in general see the monograph of Hartarsky and Toninelli~\cite{HT25}; results out of equilibrium at high density of facilitating sites~\cite{HT24}, the cutoff of the one-facilitated model on an interval~\cite{Ert22} and the tracer diffusion coefficient at low temperature~\cite{Blo15} concern different questions. None of these works computes the split constant or a lineage limit.
+
+Our contributions are as follows. Theorem~\ref{thm:first} is a rigorous version, with a quantitative error bound at positive density, of the exponential law $\chi_2(t)=\exp(-\kappa_dc^2t)$ for the absence of an irreversible branching up to time $t$, which Jack, Mayer and Sollich derived non-rigorously for $h=2$ along the same route (single defect, second branching, relaxation of the middle defect, escape)~\cite[(84) and the paragraph after (85)]{JMS06}; our $\kappa(2)$ is their $\kappa_d$. Theorem~\ref{thm:first} holds for every $h\in[1,2]$, through the killing rate $\theta=2h/(h+2)$. The value $\kappa(1)=4.8546699433\ldots$ for the per-site clock is new; the value $\kappa(2)=5.80961\ldots$ and the escape-probability formula for it are due to Jack, Mayer and Sollich~\cite{JMS06}, and the closed form $\kappa(2)=d/(G(0)-1)$ follows from their formulas in two lines (Proposition~\ref{prop:closed}); it is not stated in~\cite{JMS06}. It is equivalent to the elementary fact that the capacity of the unit $\ell^1$-ball $A\cup\{0\}$ is $1/G(e_1)$ (its equilibrium measure is uniform on $A$), since $\kappa(2)=d\,\mathrm{Cap}(A\cup\{0\})$ (Remark~\ref{rem:capacity}). Theorem~\ref{thm:stationary}, the stationary intensity of separated splits and merges, is new. The branching Brownian motion picture of Remark~\ref{rem:bbm} and the joint law of splits and merges along a stationary lineage are not proved.
+
+Section~\ref{sec:walk} proves Proposition~\ref{prop:constants}, Section~\ref{sec:founder} proves Theorem~\ref{thm:first}, Section~\ref{sec:construction} sets up the graphical construction and a locality estimate, Section~\ref{sec:stationary} proves Theorem~\ref{thm:stationary}, and Section~\ref{sec:numerics} records the numerical values and the programs that produce them.
+
+\section{The killed walk}\label{sec:walk}
+
+The $\theta$-walk can be run in discrete time as follows: at each step choose one of the $2d$ directions $\sigma$ uniformly; if $x+\sigma\in D$ move there; if $x+\sigma\in A$, kill the walk with probability $\theta$ and otherwise stay at $x$. This has the same jump chain as the $\theta$-walk up to added holding steps, so it has the same exit and killing probabilities. Off $S$ every neighbour of a point of $D$ lies in $D$, so away from $S$ the walk is simple random walk.
+
+\begin{lemma}\label{lem:monotone}
+For $0<\theta\le1$, $R\ge3$ and $x\in D$, $H_R(x)\ge H_{R+1}(x)\ge H(x)\ge H^{(1)}(x)>0$, where $H^{(1)}(x)$ is the probability that simple random walk started at $x$ never visits $A$.
+\end{lemma}
+
+\begin{proof}
+Reaching sup-norm $R+1$ requires reaching sup-norm $R$ first. A path that is never killed leaves every finite set, because from each point of a finite set the walk leaves the set within a bounded number of steps with probability bounded below; so it reaches every sup-norm level. Couple the discrete-time $\theta$-walk with simple random walk $(X_n)$ started at $x$ by using the same directions. The two paths agree until $X$ first visits $A$, so on the event that $X$ never visits $A$ the $\theta$-walk is never killed; hence $H\ge H^{(1)}$. The function $g(x)=\Pb_x(X\text{ visits }A)$ is harmonic on $D$ and tends to $0$ at infinity, since $g(x)\le\sum_{a\in A}G(a-x)/G(0)$. If $g(x)=1$ at some $x\in D$, then $g=1$ at all neighbours of $x$ in $D$, and since $D=\mathbb Z^d\setminus(A\cup\{0\})$ is connected, $g\equiv1$ on $D$, a contradiction. So $H^{(1)}=1-g>0$ on $D$.
+\end{proof}
+
+\begin{lemma}\label{lem:Rconv}
+There is $C_d$ such that $0\le H_R(x)-H(x)\le C_dR^{2-d}$ for $x\in S$, $R\ge3$ and $0<\theta\le1$.
+\end{lemma}
+
+\begin{proof}
+The difference is the probability that the walk reaches sup-norm $R$ before being killed and is killed afterwards. By the strong Markov property at the first time sup-norm $R$ is reached it is at most $\sup_{|y|_\infty=R}\Pb_y(\text{the walk visits }S)$, because killing is only possible from $S$. Until it visits $S$ the walk is simple random walk, so this probability is at most $\sum_{z\in S}G(y-z)/G(0)$. By~\cite[Theorem~4.3.1]{LL10}, $G(x)\le C_d(1+|x|)^{2-d}$, and $|y-z|\ge R-2\ge R/3$ for $|y|_\infty=R$ and $z\in S$. Since $|S|=2d^2$, the bound follows.
+\end{proof}
+
+Write $\mathrm{Sh}_1=\{\pm2e_i\}$ and $\mathrm{Sh}_2=\{\pm e_i\pm e_j:i<j\}$ for the two orbits of $S$ under the symmetries of $\mathbb Z^d$, with $n=1$ on $\mathrm{Sh}_1$ and $n=2$ on $\mathrm{Sh}_2$, and let $x_1=2e_1$, $x_2=e_1+e_2$. By symmetry $H$ is constant on each orbit.
+
+\begin{proposition}\label{prop:green}
+Let $\mathrm{hit}_i=G(x_i)/G(e_1)$ and
+\[
+ M_{ij}=\frac{n_j}{2d}\sum_{y\in\mathrm{Sh}_j}\big[G(x_i-y)-\mathrm{hit}_i\,G(e_1-y)\big],\qquad i,j\in\{1,2\},
+\]
+with $n_1=1$, $n_2=2$. Then the vector $(H(x_1),H(x_2))$ satisfies
+\begin{equation}\label{eq:system}
+ H(x_i)=1-\mathrm{hit}_i+(1-\theta)\sum_{j=1}^2M_{ij}H(x_j),\qquad i=1,2 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $\Delta g(x)=\frac1{2d}\sum_{|\sigma|_1=1}(g(x+\sigma)-g(x))$, so that $-\Delta G(\cdot-y)=\mathbf 1_{\{y\}}$. Extend $H$ by $0$ on $A$. For $x\in D$, first-step analysis for the $\theta$-walk gives $\sum_{x+\sigma\in D}(H(x+\sigma)-H(x))-\theta n(x)H(x)=0$, hence
+\[
+ \Delta H(x)=-\frac{(1-\theta)\,n(x)H(x)}{2d}\qquad(x\in D).
+\]
+Let $u=1-H$ on $D\cup A$ (so $u=1$ on $A$), and set $u(0)=2d-u(2e_1)-(2d-2)u(e_1+e_2)$. By symmetry every $a\in A$ has one neighbour of type $2e_1$, $2d-2$ neighbours of type $e_1+e_2$ and the neighbour $0$, so $\Delta u(a)=0$ for all $a\in A$, while $-\Delta u(0)=u(0)-1=:\beta$ and $-\Delta u(x)=-(1-\theta)n(x)H(x)/(2d)$ for $x\in D$. The function $u$ is bounded and tends to $0$ at infinity, because $H(x)\to1$ (Lemma~\ref{lem:monotone} and the bound on $g$ in its proof). The source $\rho=-\Delta u$ has finite support, so $u-G*\rho$ is bounded, harmonic on $\mathbb Z^d$ and tends to $0$ at infinity; hence it vanishes and
+\[
+ u(x)=\beta G(x)-\frac{1-\theta}{2d}\sum_{y\in S}n(y)H(y)G(x-y).
+\]
+Evaluating at $x=e_1$, where $u=1$, determines $\beta$; inserting $\beta$ and evaluating at $x_1,x_2$ gives~\eqref{eq:system}.
+\end{proof}
+
+\begin{proposition}\label{prop:closed}
+For $\theta=1$ (that is, $h=2$), $H(x)=1-G(x)/G(e_1)$ for $x\in D$ and $\kappa=d/(G(0)-1)$.
+\end{proposition}
+
+\begin{proof}
+For $\theta=1$ the $\theta$-walk is simple random walk killed on $A$. In the proof of Proposition~\ref{prop:green} the sum over $S$ vanishes, so $u=\beta G$ with $\beta=1/G(e_1)$, which is the first formula; it is also~\cite[(B.5)]{JMS06}. Harmonicity of $G$ at $e_1$ and at $0$ gives $2dG(e_1)=G(0)+G(2e_1)+(2d-2)G(e_1+e_2)$ and $G(0)=1+G(e_1)$. Hence
+\[
+ \kappa=d\Big[(2d-1)-\frac{G(2e_1)+(2d-2)G(e_1+e_2)}{G(e_1)}\Big]=d\Big[\frac{G(0)}{G(e_1)}-1\Big]=\frac{d}{G(e_1)}=\frac d{G(0)-1}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Capacity]\label{rem:capacity}
+For finite $B\subset\mathbb Z^d$ let $\mathrm{Es}_B(b)=\Pb_b(X_n\notin B\text{ for all }n\ge1)$ and $\mathrm{Cap}(B)=\sum_{b\in B}\mathrm{Es}_B(b)$, for simple random walk $(X_n)$. Take $B=A\cup\{0\}$. All neighbours of $0$ lie in $A$, so $\mathrm{Es}_B(0)=0$. A point $a\in A$ has the neighbour $0\in B$, one neighbour of type $2e_1$ and $2d-2$ neighbours of type $e_1+e_2$, and a walk started in $D$ can reach $0$ only through $A$; since $H^{(1)}$ is the function $H$ for $\theta=1$, this gives $\mathrm{Es}_B(a)=\frac1{2d}[H^{(1)}(2e_1)+(2d-2)H^{(1)}(e_1+e_2)]=\kappa(2)/(2d^2)$, and summing over the $2d$ points of $A$, $\mathrm{Cap}(B)=\kappa(2)/d$. The last-exit decomposition~\cite[Proposition~4.6.4]{LL10} $\Pb_x(X_n\in B\text{ for some }n\ge0)=\sum_{b\in B}G(b-x)\,\mathrm{Es}_B(b)$ at $x=0$ reads $1=2d\,G(e_1)\,\kappa(2)/(2d^2)$. Hence $\mathrm{Cap}(B)=\kappa(2)/d=1/G(e_1)$, the equilibrium measure $\mathrm{Es}_B$ (uniform on $A$ by symmetry) has mass $1/(2d\,G(e_1))$ at each point of $A$, and $\kappa(2)=d/G(e_1)=d/(G(0)-1)$, which is Proposition~\ref{prop:closed} again.
+\end{remark}
+
+\begin{proof}[Proof of Proposition~\ref{prop:constants}]
+Part~(1) follows from Lemmas~\ref{lem:monotone} and~\ref{lem:Rconv}, with $C_d$ replaced by $d(2d-1)C_d$. For part~(2), $H^{(1)}$ is the function $H$ for $\theta=1$, so Lemma~\ref{lem:monotone} gives $H_R\ge H\ge H^{(1)}$ and hence $\kappa\ge\theta\kappa(2)$ and $[H_R(2e_1)+(2d-2)H_R(e_1+e_2)]/(2d-1)\ge\kappa(2)/(d(2d-1))$; and $\kappa(2)=d/(G(0)-1)>0$ by Proposition~\ref{prop:closed}. Part~(3) is Proposition~\ref{prop:green}.
+\end{proof}
+
+\begin{remark}\label{rem:conductance}
+Consider the electrical network on $D\cup A$ with unit conductances on the edges inside $D$ and conductance $\theta$ on the edges between $D$ and $A$, with $A$ grounded. The $\theta$-walk is the corresponding weighted walk with $A$ absorbing, so $H$ is the potential when infinity is held at potential $1$, and the current into $A$ is $\theta\sum_{x\in S}n(x)H(x)=2d\theta[H(2e_1)+(2d-2)H(e_1+e_2)]=2\kappa$. Thus $\kappa$ is half the effective conductance between $A$ and infinity.
+\end{remark}
+
+\section{A single founder}\label{sec:founder}
+
+\subsection{Small configurations}
+Started from finitely many occupied sites, the process is a Markov chain on finite subsets of $\mathbb Z^d$; it does not explode, because the total birth rate is at most $2d\cdot2d\,p$ times the number of occupied sites. Since $\mathbb Z^d$ is bipartite, adjacent sites have no common neighbour and a path of three sites has non-adjacent endpoints. We use the following rates.
+\begin{enumerate}
+\item A \emph{singleton} $\{u\}$ cannot die; each of its $2d$ neighbours is born at rate $p$.
+\item In an \emph{adjacent pair} $\{u,v\}$ each site dies at rate $1-p$ and each of the $4d-2$ other neighbours of the pair is born at rate $p$. The next flip is a birth with probability
+\begin{equation}\label{eq:bp}
+ b_p=\frac{(4d-2)p}{2(1-p)+(4d-2)p}=\frac{(2d-1)p}{1+(2d-2)p}.
+\end{equation}
+Of the $4d-2$ possible newborns, $2$ give a straight path and $4d-4$ a bent path.
+\item In a \emph{three-site path} with middle $w$, the middle dies at rate $h(1-p)$ and each endpoint at rate $1-p$. When only deaths are allowed, the middle dies first with probability $h/(h+2)$; then the endpoints are left at displacement of type $2e_1$ (straight) or $e_1+e_2$ (bent), and they are not adjacent.
+\item \emph{Two isolated sites} $u,v$ with $x=v-u\in D$ cannot die. A neighbour of exactly one of them (a private neighbour) is born at rate $p$; a common neighbour is born at rate $hp$. Common neighbours exist only if $x\in S$, and there is exactly one for each direction $\sigma$ with $x+\sigma\in A$, so their number is $n(x)\le2$.
+\end{enumerate}
+A birth in a configuration of two isolated sites is called an \emph{activation}.
+
+\begin{lemma}\label{lem:activation}
+Start from two isolated sites $u,v$ with $x=v-u\in D$, let an activation occur, and then allow only deaths until no two occupied sites are adjacent. Measure rates in units of $p$. Then the total activation rate is $r(x)=2(2d-n(x))+hn(x)\in[4d-2,4d]$, and the outcome is
+\begin{enumerate}
+\item two isolated sites at displacement $x+\sigma$, with rate $1$, for each $\sigma$ with $x+\sigma\in D$;
+\item a single site, with rate $\theta$, for each $\sigma$ with $x+\sigma\in A$;
+\item the original pair $\{u,v\}$, with the remaining rate $r(x)-(2d-n(x))-\theta n(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $\sigma$ with $x+\sigma\in D$. The sites $u-\sigma$ and $v+\sigma$ are private neighbours, because $|v-(u-\sigma)|_1=|u-(v+\sigma)|_1=|x+\sigma|_1\ge2$. If $u-\sigma$ is born, the pair $\{u-\sigma,u\}$ is adjacent and $v$ is isolated from both; each site of the pair dies first with probability $1/2$, and if $u$ dies the displacement becomes $x+\sigma$. The same holds for $v+\sigma$. This gives rate $\frac12+\frac12=1$ for $x+\sigma$, and rate $1$ in total for a return to $\{u,v\}$ from these two births. For $\sigma$ with $x+\sigma\in A$, the site $w=u-\sigma$ is a common neighbour of $u$ and $v$, because $|v-w|_1=|x+\sigma|_1=1$, and $\sigma\mapsto u-\sigma$ is a bijection from $\{\sigma:x+\sigma\in A\}$ onto the set of common neighbours (for $x=2e_1$ also $w=v+\sigma$; for $x=e_1+e_2$ the sites $u-\sigma$ and $v+\sigma$ are the two different common neighbours). The site $w$ is born at rate $h$. The path $u,w,v$ loses its middle first with probability $h/(h+2)$, which restores $\{u,v\}$; otherwise an endpoint dies, the remaining adjacent pair loses one more site, and a single site remains. This gives rate $2h/(h+2)=\theta$ for the single site. There are $2d-n(x)$ directions of the first kind and $n(x)$ of the second, so $r(x)=2(2d-n(x))+hn(x)$, which lies in $[4d-2,4d]$ since $n(x)\le2$ and $1\le h\le2$.
+\end{proof}
+
+So the displacements recorded after successive activations, ignoring returns to the same pair, form the jump chain of the $\theta$-walk, and killing corresponds to a return to one particle. This is checked by exact enumeration in Remark~\ref{rem:exact}.
+
+\subsection{The comparison process}
+Let $\zeta$ be the process obtained from the real dynamics by suppressing births during \emph{death-only phases}. A death-only phase starts at every birth that occurs from an adjacent pair or from two isolated sites, and ends at the first later time at which no two occupied sites are adjacent; at all other times $\zeta$ has the true rates. Started from a singleton, $\zeta$ visits only singletons, adjacent pairs, two isolated sites, and, inside death-only phases, three-site paths, an adjacent pair with an isolated third site, and adjacent pairs. A death-only phase consists of at most two deaths, and in each configuration of a phase the total death rate is at least $2(1-p)\ge1$, so a phase has expected length at most $2$.
+
+The real process $\eta$ and $\zeta$ are built from the same graphical construction (Section~\ref{sec:construction}), in which births at a site $x$ can occur only at the points of a Poisson process $\mathcal N_x$ of rate at most $2dp$. They agree until the first \emph{discrepancy}: a point of $\mathcal N_x$, during a death-only phase of $\zeta$, at a vacant site $x$ adjacent to the occupied set of $\zeta$. In such a configuration there are at most three occupied sites, hence at most $6d$ such vacant sites, so the expected number of these points in one phase is at most $6d\cdot2dp\cdot2=24d^2p$; we call them discrepancy rings.
+
+\begin{lemma}\label{lem:excursion}
+Let $\zeta$ start from two isolated sites at displacement $x\in D$ with $|x|_\infty<R$, and let $T$ be the first time at which $\zeta$ is a single site or consists of two sites at sup-distance at least $R$. Then
+\begin{enumerate}
+\item $\Pb(\zeta_T\text{ has two sites})=H_R(x)$;
+\item the expected number $N$ of activations before $T$ satisfies $\mathbb E N\le2dR^2$;
+\item $\mathbb E T\le6dR^2/p$;
+\item the expected number of discrepancy rings in $[0,T]$ is at most $48d^3pR^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Before $T$, $\zeta$ is two isolated sites at sup-distance less than $R$ except during the death-only phases that follow activations, so~(1) follows from Lemma~\ref{lem:activation}. For~(2) let $X_k$ be the displacement after the $k$-th activation and its phase, with $X_k=x+\sigma\in A$ if that activation kills. Given $X_k=y\in D$, Lemma~\ref{lem:activation} gives
+\[
+ \mathbb E\big[|X_{k+1}|^2-|y|^2\,\big|\,X_k=y\big]=\frac1{r(y)}\Big[\sum_{y+\sigma\in D}(2y\cdot\sigma+1)+\theta\sum_{y+\sigma\in A}(2y\cdot\sigma+1)\Big]\ge\frac{2d}{r(y)}\ge\frac12 ,
+\]
+because $\sum_\sigma(2y\cdot\sigma+1)=2d$, each term with $y+\sigma\in A$ equals $|y+\sigma|^2-|y|^2\le1-2<0$, $\theta\le1$, and $r(y)\le4d$. Hence $|X_{k\wedge N}|^2-\frac12(k\wedge N)$ is a submartingale. Every $X_j$ with $j\le N$ has sup-norm at most $R$, so $|X_j|^2\le dR^2$, and $\frac12\mathbb E(k\wedge N)\le dR^2$; letting $k\to\infty$ gives~(2). For~(3), before each activation $\zeta$ waits an exponential time of rate $pr(y)\ge(4d-2)p$, and after it a phase of expected length at most $2\le1/p$; since $\{N\ge k\}$ is determined before the $k$-th activation, $\mathbb E T\le\mathbb E N\,(1/((4d-2)p)+1/p)\le 6dR^2/p$. Part~(4) follows in the same way from the bound $24d^2p$ per phase.
+\end{proof}
+
+\begin{corollary}\label{cor:pair}
+Let the real process start from two isolated sites at displacement $x\in D$ with $|x|_\infty<R$, and let $T'$ be the first time at which it is a single site or consists of exactly two sites at sup-distance at least $R$ ($T'=\infty$ if neither happens). Then
+\[
+ \big|\Pb(T'<\infty,\ \eta_{T'}\text{ has two sites})-H_R(x)\big|\le48d^3pR^2,\qquad
+ \Pb(T'>s)\le48d^3pR^2+\frac{6dR^2}{ps}\quad(s>0).
+\]
+\end{corollary}
+
+\begin{proof}
+Off the discrepancy event, whose probability is at most $48d^3pR^2$ by Lemma~\ref{lem:excursion}(4), the real process equals $\zeta$ on $[0,T]$, and then $T'=T$ and the outcomes agree. Lemma~\ref{lem:excursion}(1) and~(3), with Markov's inequality, give the two bounds.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:first}}
+Run $\zeta$ from the singleton. Each visit to a singleton starts a \emph{trial}, and by the strong Markov property the trials are independent and identically distributed up to translation. A trial waits an exponential time $W$ of rate $2dp$ until a neighbour is born; the newborn's position is independent of $W$, and so is the rest of the trial. From the adjacent pair the next flip is a death, and then a new trial starts, with probability $1-b_p$, or a birth with probability $b_p$. After a birth the path is straight with probability $2/(4d-2)$ and bent otherwise; in the death-only phase that follows, the middle dies first with probability $h/(h+2)$, and otherwise the phase ends in a singleton and a new trial starts. If the middle dies first, two isolated sites at displacement $2e_1$ or $e_1+e_2$ (up to symmetry) remain, and by Lemma~\ref{lem:excursion}(1) they reach sup-distance $R$ before collapsing with probability $H_R(2e_1)$ or $H_R(e_1+e_2)$; a collapse starts a new trial. Since $R\ge3$, no configuration before this point has two sites at sup-distance at least $R$. Thus a trial succeeds with probability
+\[
+ q=b_p\,\frac h{h+2}\,\bar H_R,\qquad \bar H_R=\frac{H_R(2e_1)+(2d-2)H_R(e_1+e_2)}{2d-1},
+\]
+and the first time $T^*$ at which $\zeta$ has two sites at sup-distance at least $R$ is the end of the first successful trial. By Proposition~\ref{prop:constants}, $\bar H_R\ge c_d$, and $b_p\ge(2d-1)p/d$, so $q\ge c'_dp$.
+
+Write $T^*=\Sigma+V$, where $\Sigma$ is the time spent in singleton states and $V$ the remaining time, both up to $T^*$. The number of trials is geometric with parameter $q$ and independent of the waiting times $W_i$, so $p^2\Sigma$ is exponential with rate
+\[
+ \lambda=\frac{2dq}{p}=\frac{2d(2d-1)}{1+(2d-2)p}\cdot\frac{h}{h+2}\,\bar H_R=\frac{\kappa_R}{1+(2d-2)p}.
+\]
+Let $V_i$ be the time trial $i$ spends outside singletons (up to $T^*$ for the successful trial). The adjacent pair lasts an expected time at most $1/(2(1-p))\le1$, the first death-only phase at most $2$, and the excursion of Lemma~\ref{lem:excursion} at most $6dR^2/p$; the last two occur only after a birth from the pair. Hence $\mathbb EV_i\le1+b_p(2+6dR^2/p)\le C_d(1+R^2)$. Put $\varepsilon:=p(1+R^2)$. The event that trial $i$ takes place is determined by the earlier trials and has probability $(1-q)^{i-1}$, and discrepancy rings in a trial occur only after a birth from the pair, in the first death-only phase and in the excursion. So, by Lemma~\ref{lem:excursion}(4), the expected number of discrepancy rings before $T^*$ is at most $(b_p/q)(24d^2p+48d^3pR^2)$, and $b_p/q=(h+2)/(h\bar H_R)\le3/c_d$, so the probability of a discrepancy before $T^*$ is at most $C''_d\varepsilon$. Off this event the real process equals $\zeta$ on $[0,T^*]$, and therefore $\tau_R=T^*$. Hence
+\begin{equation}\label{eq:discrepancy}
+ \sup_{t\ge0}|\Pb(p^2\tau_R>t)-\Pb(p^2T^*>t)|\le C''_d\varepsilon .
+\end{equation}
+
+It remains to compare the law of $p^2T^*$ with the exponential law with rate $\lambda$. The statement is trivial when $C_d\varepsilon\ge1$, so we may assume $\varepsilon\le\varepsilon_d$ for a small $\varepsilon_d>0$ depending only on $d$. Put $a=2dp$, $s=aq$ and $\tau_0=14dR^2/p$. Since $q\le b_p\le(2d-1)p$, $p\le\varepsilon$ and $pR^2\le\varepsilon$,
+\[
+ s\le2d(2d-1)p^2\le C_d\varepsilon,\qquad s\tau_0\le28d^2(2d-1)\,pR^2\le C_d\varepsilon,
+\]
+and we choose $\varepsilon_d\le1$ so small that $s\le1/4$ and $s\tau_0\le1/4$. Note that $su=\lambda t$ for $u=t/p^2$, because $aq/p^2=2dq/p=\lambda$.
+
+\emph{Step 1: thinning.} Let $\chi_i$ be the indicator that trial $i$ succeeds. The triples $(W_i,V_i,\chi_i)$ are independent and identically distributed, $W_i$ is independent of $(V_i,\chi_i)$, and the number of trials is $K=\min\{i:\chi_i=1\}$. Let $\nu_f$ and $\nu_s$ be the conditional laws of $V_1$ given $\chi_1=0$ and given $\chi_1=1$. Conditionally on $K=k$, the variables $W_1,\dots,W_k,V_1,\dots,V_k$ are independent, each $W_i$ is exponential with rate $a$, $V_i\sim\nu_f$ for $i<k$, and $V_k\sim\nu_s$. Now regard $W_1,W_1+W_2,\dots$ as the points of a Poisson process of rate $a$ on $[0,\infty)$ carrying the independent marks $\chi_1,\chi_2,\dots$. By the thinning theorem the first point with mark $1$, which is $\Sigma=\sum_{i\le K}W_i$, is exponential with rate $aq$, the points with mark $0$ form a Poisson process $\Pi$ of rate $a(1-q)$, and $\Sigma$ and $\Pi$ are independent; there are $K-1$ points of $\Pi$ in $[0,\Sigma)$. Let $U_1,U_2,\dots\sim\nu_f$ and $U^s\sim\nu_s$ be independent of each other and of $(\Sigma,\Pi)$, and let $Z(u)=\sum_{j\le\Pi[0,u]}U_j$. Then $(\Sigma,V)$ has the same law as $(\Sigma,Z(\Sigma)+U^s)$, so that for $u\ge0$
+\[
+ \Pb(T^*>u)=\Pb\big(\Sigma+Z(\Sigma)+U^s>u\big),
+\]
+where $\Sigma$, the nondecreasing compound Poisson process $Z$ and $U^s$ are independent.
+
+\emph{Step 2: two bounds.} Since $T^*\ge\Sigma$, $\Pb(T^*>u)\ge e^{-su}$. If $\Sigma+Z(\Sigma)+U^s>u$, then $\Sigma>u-Z(u)-U^s$: this is clear if $\Sigma\ge u$, because $U^s>0$, and otherwise $Z(\Sigma)\le Z(u)$. Since $\Pb(\Sigma>y)\le e^{-sy}$ for every real $y$, independence gives
+\begin{gather*}
+ \Pb(T^*>u)\le e^{-su}\,\mathbb Ee^{sZ(u)}\,\mathbb Ee^{sU^s},\\
+ \mathbb Ee^{sZ(u)}=\exp\big(a(1-q)u\,(\mathbb Ee^{sU_1}-1)\big)=\exp\big(au\,\mathbb E[(e^{sV_1}-1)\mathbf 1_{\{\chi_1=0\}}]\big).
+\end{gather*}
+
+\emph{Step 3: the excursion has an exponential tail.} Consider $\zeta$ during an excursion as in Lemma~\ref{lem:excursion}, at a time before $T$. If it consists of two isolated sites, the expected remaining time until $T$ is at most $6dR^2/p$ by Lemma~\ref{lem:excursion}(3), which holds for every starting displacement in the cube. If it is inside a death-only phase, the phase ends after an expected time at most $2$, and then either $T$ has been reached or Lemma~\ref{lem:excursion}(3) applies. So from every state the expected remaining time is at most $2+6dR^2/p\le\tau_0/2$, and by Markov's inequality and the Markov property at the times $k\tau_0$, the duration $T$ of an excursion satisfies $\Pb(T\ge k\tau_0)\le2^{-k}$ for all $k\ge0$, whatever its starting displacement. Splitting $[0,\infty)$ into the intervals $[k\tau_0,(k+1)\tau_0)$ and using $s\tau_0\le1/4$, we get
+\begin{gather*}
+ \mathbb Ee^{sT}-1=\int_0^\infty se^{sv}\,\Pb(T>v)\,dv\le s\tau_0\sum_{k\ge0}e^{(k+1)/4}2^{-k}\le4s\tau_0,\\
+ \mathbb E[T^2e^{sT}]\le\tau_0^2\sum_{k\ge0}(k+1)^2e^{(k+1)/4}2^{-k}\le50\,\tau_0^2 .
+\end{gather*}
+
+\emph{Step 4: one trial.} After $W$, the adjacent pair lasts a time $Y$ that is exponential with rate $\rho=2(1-p)+(4d-2)p\ge1$ and independent of the event $B$ that the next flip is a birth, which has probability $b_p$. After a birth, the death-only phase lasts a time $\Phi$ made of at most two holding times of rates at least $1$. On the event $B'$ that the middle dies first, which has conditional probability $h/(h+2)$ given $B$, $\Phi$ is a single holding time, exponential with rate $(h+2)(1-p)\ge1$ and independent of $B'$, and it is followed by an excursion of duration $T$ as in Step~3, from displacement of type $2e_1$ or $e_1+e_2$ with probabilities $1/(2d-1)$ and $(2d-2)/(2d-1)$. Thus $V_1=Y+\mathbf 1_B(\Phi+\mathbf 1_{B'}T)$, and by the strong Markov property each piece has, given the earlier ones, the conditional law just described. For $s\le1/4$ the quantities $\mathbb Ee^{sY}$, $\mathbb E[Y^2e^{sY}]$, $\mathbb E[e^{s\Phi}\mid B]$ and $\mathbb E[\Phi^2e^{s\Phi}\mid B]$ are bounded by an absolute constant, since $\Phi$ is stochastically dominated by a sum of two independent exponential variables with rate $1$. Using $(y_1+y_2+y_3)^2\le3(y_1^2+y_2^2+y_3^2)$, conditioning successively on the earlier pieces and using Step~3,
+\[
+ \mathbb E[V_1^2e^{sV_1}]\le C(1+b_p\tau_0^2)\quad\text{with an absolute constant }C.
+\]
+Since $e^y-1\le y+\frac12y^2e^y$ for $y\ge0$, $\mathbb EV_1\le C_d(1+R^2)$, $a\,u\,s=2dp\lambda t$ for $u=t/p^2$, $s\le C_dp^2$, $b_p\tau_0^2\le C_dR^4/p$ and $p^3+p^2R^4\le2\varepsilon$,
+\[
+ au\,\mathbb E\big[(e^{sV_1}-1)\mathbf 1_{\{\chi_1=0\}}\big]\le au\Big(s\,\mathbb EV_1+\frac{s^2}2\,\mathbb E[V_1^2e^{sV_1}]\Big)\le C_d\lambda t\big(p(1+R^2)+p^3+p^2R^4\big)\le K_d\lambda t\,\varepsilon .
+\]
+On $\{\chi_1=1\}$ we have $B$, $B'$ and success of the excursion, and $V_1=Y+\Phi+T$. Since $\mathbb Ee^{sY}\le1/(1-s)$, $\mathbb E[e^{s\Phi}\mid B,B']\le1/(1-s)$ and, by Lemma~\ref{lem:excursion}(1) and Step~3, $\mathbb E_x[e^{sT}\mathbf 1_{\{\text{success}\}}]\le H_R(x)+4s\tau_0$ for both starting displacements $x$, averaging over the type of displacement and dividing by $q=b_p\frac h{h+2}\bar H_R$ gives
+\[
+ \mathbb Ee^{sU^s}=\frac{\mathbb E[e^{sV_1}\mathbf 1_{\{\chi_1=1\}}]}q\le\frac{b_p\,\frac h{h+2}\,(\bar H_R+4s\tau_0)}{(1-s)^2\,q}=\frac{1+4s\tau_0/\bar H_R}{(1-s)^2}\le1+K'_d\varepsilon,
+\]
+because $\bar H_R\ge c_d$ by Proposition~\ref{prop:constants}(2).
+
+\emph{Step 5: conclusion.} By Steps 2 and~4 with $u=t/p^2$, for every $t\ge0$,
+\[
+ e^{-\lambda t}\le\Pb(p^2T^*>t)\le e^{-\lambda t(1-K_d\varepsilon)}(1+K'_d\varepsilon).
+\]
+Choosing $\varepsilon_d$ so small that also $K_d\varepsilon\le1/2$, we have $e^{-\lambda t(1-K_d\varepsilon)}-e^{-\lambda t}\le e^{-\lambda t/2}\,K_d\varepsilon\lambda t\le2K_d\varepsilon/e$, and hence $0\le\Pb(p^2T^*>t)-e^{-\lambda t}\le(2K_d/e+K'_d)\varepsilon$. Moreover $\sup_t|e^{-\lambda t}-e^{-\kappa_Rt}|\le(\kappa_R-\lambda)/(e\lambda)=(2d-2)p/e\le C_d\varepsilon$. Together with~\eqref{eq:discrepancy} this gives the theorem. The final assertion follows from Proposition~\ref{prop:constants}(1). \qed
+
+\section{Construction, reversibility and locality}\label{sec:construction}
+
+\subsection{Graphical construction}
+For each site $x$ let $\beta_x$ and $\delta_x$ be Poisson processes of rates $(2-h)p$ and $(2-h)(1-p)$, and for each ordered pair $(y,x)$ of neighbours let $\beta_{y,x}$ and $\delta_{y,x}$ be Poisson processes of rates $(h-1)p$ and $(h-1)(1-p)$, all independent. At a point of $\beta_x$ [of $\delta_x$] set $\eta(x)=1$ [$\eta(x)=0$] if $k_x(\eta)\ge1$; at a point of $\beta_{y,x}$ [of $\delta_{y,x}$] set $\eta(x)=1$ [$\eta(x)=0$] if $\eta(y)=1$. For $k=k_x(\eta)\ge1$ the total rate of births at a vacant $x$ is $(2-h)p+(h-1)kp=pf(k)$, and likewise for deaths, while nothing happens at $x$ if $k=0$. Each map changes one site and depends on finitely many sites, and the rates are bounded, so by the Poisson construction~\cite[Section~4.3]{Swa} this defines, almost surely and simultaneously for all initial configurations and starting times, a Feller process with the rates of Section~1. Births at $x$ happen only at points of
+\[
+ \mathcal N_x=\beta_x\cup\bigcup_{y\sim x}\beta_{y,x},\qquad\text{a Poisson process of rate }p\,[(2-h)+2d(h-1)]\le2dp .
+\]
+
+\subsection{Reversibility}
+The generator is $\mathcal Lg(\eta)=\sum_xf(k_x(\eta))\,[\pi_p^{(x)}g-g](\eta)$, where $\pi_p^{(x)}$ averages the spin at $x$ over Bernoulli$(p)$. Since $f(k_x)$ does not depend on $\eta(x)$, the Dirichlet form is $\sum_x\pi_p\big(f(k_x)\Var_x(g)\big)$ and $\mathcal L$ is self-adjoint in $L^2(\pi_p)$; this is the argument of~\cite[Section~2.2]{CMRT08}, where the constraint is an indicator, and it applies verbatim to the bounded local weight $f(k_x)$. Consequently $\pi_p$ is invariant and the stationary process is reversible: if $\eta_0\sim\pi_p$ then $(\eta_{(S-s)-})_{0\le s\le S}$ has the same law as $(\eta_s)_{0\le s\le S}$ for every $S>0$. By the Kolmogorov extension theorem there is a stationary process $(\eta_t)_{t\in\mathbb R}$ with c\`adl\`ag paths and $\eta_t\sim\pi_p$, whose restriction to $[-S,\infty)$ has the law of the process started at time $-S$ from $\pi_p$; its reversal $(\eta_{(-t)-})_{t\in\mathbb R}$ has the same law.
+
+\subsection{Birth chains}
+A \emph{birth chain} of length $m$ in a time interval $J$ is a nearest-neighbour path $x_0,x_1,\dots,x_m$ together with times $t_1<\dots<t_m$ in $J$ with $t_i\in\mathcal N_{x_i}$.
+
+\begin{lemma}\label{lem:chains}
+\begin{enumerate}
+\item If $\eta_0(x)=0$ and $\eta_t(x)=1$, there is a birth chain in $(0,t]$ ending at $x$ whose initial site is occupied at time $0$.
+\item For a fixed site $x_0$ [a fixed final site $x_m$], the expected number of birth chains of length $m$ in an interval of length $\ell$ starting at $x_0$ [ending at $x_m$] is at most $(4d^2p\ell)^m/m!$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(2) There are $(2d)^m$ paths, and for a fixed path the expected number of increasing $m$-tuples of points is $\int_{t_1<\dots<t_m}\prod_i\mathrm{rate}(\mathcal N_{x_i})\,dt\le(2dp\ell)^m/m!$ by the multivariate Mecke formula, also when sites repeat. (1) The last birth at $x$ before $t$ happens at a point $t_m\in\mathcal N_x$ at which some neighbour $x'$ of $x$ is occupied. If $x'$ has been occupied throughout $[0,t_m)$ we stop; otherwise we repeat the argument with $x'$ and the last birth at $x'$ before $t_m$. The procedure produces chains of every length if it does not stop, which has probability $0$ by~(2).
+\end{proof}
+
+\subsection{Families and contact}
+Let a configuration be given at time $t_0$ and let $F$ be a finite set of occupied sites. The \emph{family} $(F_t)_{t\ge t_0}$ and the \emph{contact time} $\sigma$ are defined as follows. $F_{t_0}=F$, and for $t>t_0$: if a site of $F_{t-}$ dies, it is removed; if a site at $\ell^1$-distance $1$ from $F_{t-}$ is born, it is added; otherwise $F_t=F_{t-}$. Let $\sigma=\inf\{t\ge t_0:\operatorname{dist}_1(F_t,\eta_t\setminus F_t)\le2\}$, where $\operatorname{dist}_1$ is the $\ell^1$-distance between sets. Flips at sites of $F_{t-}$ or at $\ell^1$-distance $1$ from it are \emph{local flips}. The sites of $\eta_t\setminus F_t$ are called \emph{outsiders}.
+
+\begin{lemma}\label{lem:isolation}
+Let $\xi^F$ be the process started at time $t_0$ from the configuration $\mathbf 1_F$ with the same Poisson processes. Then $F_t=\xi^F_t$ for $t_0\le t\le\sigma$.
+\end{lemma}
+
+\begin{proof}
+For $t<\sigma$ the outsiders are at $\ell^1$-distance at least $3$ from $F_t$, so $\eta_t$ and $\xi^F_t$ agree within $\ell^1$-distance $2$ of $F_t$. A map at a site within distance $1$ of $F_{t-}$ reads only sites within distance $2$, so it acts in the same way on both processes at every time $t\le\sigma$; maps at other sites do not change $F$ by definition and do not change $\xi^F$, which has no occupied site there or next to it. Induction over the successive points at sites within distance $1$ of the family, which are locally finite, gives the claim.
+\end{proof}
+
+For $z\in\mathbb Z^d$ and $r\ge0$ let $Q_r(z)=\{x:|x-z|_\infty\le r\}$.
+
+\begin{lemma}\label{lem:contact}
+Let $M\ge1$, $m=\lceil8ed^2M\rceil$ and $L=2m+5$. Suppose that at time $t_0$ the family $F$ lies in $Q_2(z)$ and there is no outsider in $Q_L(z)$. Then $\Pb(\sigma\le t_0+M/p)\le C_dM^de^{-M}$.
+\end{lemma}
+
+\begin{proof}
+Let $J=(t_0,t_0+M/p]$. By Lemma~\ref{lem:chains}(2) and $(4d^2M)^m/m!\le(4d^2eM/m)^m\le2^{-m}\le e^{-M}$, the probability that there is a birth chain of length $m$ in $J$ starting in $Q_2(z)$, or ending in $Q_{m+5}(z)$, is at most $(5^d+(2m+11)^d)e^{-M}\le C_dM^de^{-M}$. Suppose there is no such chain and $\sigma\le t_0+M/p$. By Lemma~\ref{lem:isolation} and Lemma~\ref{lem:chains}(1) applied to $\xi^F$, at every time $t\le\sigma$ in $J$ every family site is the end of a birth chain from $F$ of length less than $m$, or lies in $F$, so $F_t\subset Q_{m+1}(z)$. An outsider born at time $t\le\sigma$ is not adjacent to $F_{t-}$ (it would join the family), so its occupied neighbours are outsiders; running the argument of Lemma~\ref{lem:chains}(1) through outsiders shows that every outsider at time $t$ lies outside $Q_L(z)$ or is the end of a birth chain started outside $Q_L(z)$. Such a chain ending in $Q_{m+5}(z)$ has length at least $L-m-5=m$, and its last $m$ steps form a chain of length $m$ ending in $Q_{m+5}(z)$, which we excluded. So at time $\sigma$ the family lies in $Q_{m+1}(z)$ and the outsiders outside $Q_{m+5}(z)$, at $\ell^1$-distance at least $4$; this contradicts the definition of $\sigma$.
+\end{proof}
+
+\section{Stationary intensity}\label{sec:stationary}
+
+\subsection{Marked splits and merges}\label{sec:marked}
+Fix $R\ge3$. For a site $z$, a neighbour $y$ of $z$ and a neighbour $w\ne z$ of $y$, let $E_{z,y,w}$ be the set of configurations in which $y$ and $w$ are occupied and $z$ and all other neighbours of $y$, $w$ and $z$ are vacant. A \emph{candidate split} of $(\eta_t)_{t\in\mathbb R}$ is a pair $(z,t)$ such that $z$ is born at time $t$ and $\eta_{t-}\in E_{z,y,w}$ for some (then unique) $y,w$. It is a \emph{marked split} if:
+\begin{itemize}
+\item[(P)] for the reversed process $\hat\eta_s=\eta_{(t-s)-}$, $s\ge0$, with family started from $\{y,w\}$ at $s=0$, the first local flip occurs before the contact time and is a death;
+\item[(F)] for the process $(\eta_{t+s})_{s\ge0}$ with family started from $\{w,y,z\}$ at $s=0$, the first local flip occurs before the contact time and is the death of $y$, and there is a time $s$ before the contact time at which the family consists of exactly two sites at sup-distance at least $R$ while it has had at least two sites throughout $[0,s]$.
+\end{itemize}
+A pair $(z,t)$ is a \emph{marked merge} of $\eta$ if $(z,-t)$ is a marked split of the reversed process $(\eta_{(-s)-})_{s\in\mathbb R}$.
+
+In forward time, (P) says that the pair $\{y,w\}$ was created by the birth of one of its sites next to the other, after which nothing happened next to the pair and no outsider came within $\ell^1$-distance $2$ of it before time $t$.
+
+\begin{lemma}\label{lem:palm}
+For a candidate shape $(z,y,w)$ let $v(\eta)$ be the probability of (P) and $u(\eta)$ the probability of (F) when the process is started from $\eta$ (for (P), the process started from $\eta$ plays the role of the reversed process and the family starts from $\{y,w\}$). Then the expected number of marked splits at $z$ with this shape in $(0,T]$ equals
+\[
+ T\,p\int_{E_{z,y,w}}v(\eta)\,u(\eta^z)\,\pi_p(d\eta),
+\]
+where $\eta^z$ is $\eta$ with $z$ made occupied.
+\end{lemma}
+
+\begin{proof}
+On $E_{z,y,w}$ the site $z$ has exactly one occupied neighbour $y$, and a birth at $z$ occurs exactly at the points of $\beta_z\cup\beta_{y,z}$, a Poisson process of rate $p$. Fix $S>0$, run the graphical construction from time $-S$ with initial law $\pi_p$, and let $v_S$ be defined as $v$ but with the additional requirement that the first local flip in (P) occurs within backward time $S$. By the Mecke formula, the expected number of points $t\in(0,T]$ of $\beta_z\cup\beta_{y,z}$ with $\eta_{t-}\in E_{z,y,w}$, weighted by the indicator of (P) within backward time $S$ and by the indicator of (F), equals
+\[
+ p\int_0^T\mathbb E\big[\mathbf 1_{E_{z,y,w}}(\eta_{t-})\,\Psi_S(t)\,u(\eta_{t-}^z)\big]\,dt ,
+\]
+where $\Psi_S(t)$ is the indicator of (P) within backward time $S$, a function of the path on $[t-S,t)$, and where we used that after a point added at time $t$ the process is driven by the Poisson points after $t$, which are independent of the past. The path on $[t-S,t]$ is a stationary path with marginal $\pi_p$, and by reversibility its reversal from $t$ has the law of the process started from $\eta_{t-}$. So the integrand equals $\int_{E_{z,y,w}}v_S(\eta)u(\eta^z)\,\pi_p(d\eta)$. The weighted count depends only on the path on $[-S,\infty)$, whose law is that of the two-sided stationary process, and it increases to the number of marked splits with this shape as $S\to\infty$. Letting $S\to\infty$, $v_S\uparrow v$ because the first local flip occurs at a finite time almost surely, and monotone convergence gives the claim.
+\end{proof}
+
+The configuration $\eta$ restricted to the complement of the finite set $\Lambda_0$ of sites specified by $E_{z,y,w}$ has the product law under $\pi_p(\cdot\mid E_{z,y,w})$, and $\pi_p(E_{z,y,w})=p^2(1-p)^{n_0}$ with $n_0\le6d$.
+
+\begin{lemma}\label{lem:future}
+Let $x=w-z$, of type $2e_1$ or $e_1+e_2$, and $M\ge1$. Then
+\[
+ \Big|\int u(\eta^z)\,\pi_p(d\eta\mid E_{z,y,w})-\frac h{h+2}H_R(x)\Big|\le C_d\Big(pR^2+\frac{R^2}M+pM^d+M^de^{-M}\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\tilde u$ be the probability of (F) for the isolated process $\xi$ started from $\{w,y,z\}$, which has no outsiders. Its first flip is the death of $y$ with probability $h(1-p)/((h+2)(1-p)+B)$, where $B\le6d\cdot2dp$ is the total birth rate, hence with probability $h/(h+2)+O_d(p)$; after it the two isolated sites $w,z$ are at displacement $x$, and Corollary~\ref{cor:pair} gives $|\tilde u-\frac h{h+2}H_R(x)|\le C_dpR^2$. Let $T_{\rm dec}$ be the time at which (F) is decided for $\xi$: the first flip if it is not the death of $y$, and otherwise the time $T'$ of Corollary~\ref{cor:pair} for the remaining pair. By Corollary~\ref{cor:pair} and the exponential first flip, $\Pb(T_{\rm dec}>M/p)\le C_d(pR^2+R^2/M)$. By Lemma~\ref{lem:isolation}, the real family equals $\xi$ up to the contact time $\sigma$, so (F) for the real process and for $\xi$ agree on $\{\sigma>T_{\rm dec}\}$. Hence $|u(\eta^z)-\tilde u|\le\Pb(T_{\rm dec}>M/p)+\Pb(\sigma\le M/p)$. Under $\pi_p(\cdot\mid E_{z,y,w})$ the probability of an outsider in $Q_L(z)$, with $L$ as in Lemma~\ref{lem:contact}, is at most $p(2L+1)^d\le C_dpM^d$, and otherwise $\Pb(\sigma\le M/p)\le C_dM^de^{-M}$ by Lemma~\ref{lem:contact}, since $\{w,y,z\}\subset Q_2(z)$.
+\end{proof}
+
+\begin{lemma}\label{lem:past}
+$\int(1-v)\,d\pi_p(\cdot\mid E_{z,y,w})\le C_d(p+pM^d+M^de^{-M})$ for $M\ge1$.
+\end{lemma}
+
+\begin{proof}
+For the isolated pair $\{y,w\}$ the first flip is a death with probability $1-b_p\ge1-(2d-1)p$, and it occurs after an exponential time of rate at least $2(1-p)\ge1$, so it occurs after time $M/p$ with probability at most $e^{-M/p}\le e^{-M}$. The comparison with the real process is as in the proof of Lemma~\ref{lem:future}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stationary}]
+By Lemma~\ref{lem:palm} and translation invariance, the expected number of marked splits at $z$ in $(0,T]$ is $I_{p,R}T$ with
+\[
+ I_{p,R}=p\sum_{(y,w)}\pi_p(E_{z,y,w})\int v(\eta)u(\eta^z)\,\pi_p(d\eta\mid E_{z,y,w}),
+\]
+the sum running over the $2d$ straight shapes ($w-y=y-z$) and the $2d(2d-2)$ bent shapes. Since $0\le u,v\le1$, the integral lies between $\int u\,d\pi_p(\cdot|E)-\int(1-v)\,d\pi_p(\cdot|E)$ and $\int u\,d\pi_p(\cdot|E)$. By Lemmas~\ref{lem:future} and~\ref{lem:past} and $\pi_p(E_{z,y,w})=p^2(1+O_d(p))$,
+\[
+ \frac{I_{p,R}}{p^3}=\frac h{h+2}\big[2dH_R(2e_1)+2d(2d-2)H_R(e_1+e_2)\big]+O_d\Big(pR^2+\frac{R^2}M+pM^d+M^de^{-M}\Big),
+\]
+and the main term is $\kappa_R$ because $2dh/(h+2)=d\theta$. Choose $M=(R^2/p)^{1/(d+1)}\ge1$. Then $R^2/M=pM^d=(pR^{2d})^{1/(d+1)}$, and $M^de^{-M}\le C_d/M\le C_d(pR^{2d})^{1/(d+1)}$. If $pR^{2d}\le1$ then $(pR^2)^{d+1}=pR^{2d}\cdot p^dR^2\le pR^{2d}$, so $pR^2\le(pR^{2d})^{1/(d+1)}$. If $pR^{2d}>1$ the bound holds trivially, since $I_{p,R}/p^3\le2d(2d-1)$ and $\kappa_R\le d(2d-1)$. This proves the bound on $I_{p,R}$.
+
+For merges, $(z,t)$ with $t\in(0,T]$ is a marked merge of $\eta$ if and only if $(z,-t)$, with $-t\in[-T,0)$, is a marked split of the reversed process, which has the same law as $\eta$. By stationarity the expected number is again $I_{p,R}T$.
+\end{proof}
+
+\section{Numerical values}\label{sec:numerics}
+
+The programs are in the directory \texttt{code/} and their outputs in \texttt{data/}, next to the source of this paper.
+
+\begin{remark}[Interval enclosures of $\kappa$ in $d=3$]\label{rem:certificate}
+The program \texttt{certify\_arb.py} computes the Green function values entering~\eqref{eq:system} from $G(x)=3\int_0^\infty\prod_{i=1}^3e^{-t}I_{x_i}(t)\,dt$, where $I_a$ is the modified Bessel function. The integral over $[0,2^{120}]$ is enclosed by the validated integrator of the Arb library~\cite{Joh17,Joh18} (the integrand is entire). The tail is enclosed using $0\le e^{-t}I_a(t)\le e^{-t}I_0(t)\le(\pi/8)^{1/2}t^{-1/2}$, which follows from $I_a(t)=\frac1\pi\int_0^\pi e^{t\cos\phi}\cos(a\phi)\,d\phi$ and $1-\cos\phi\ge2\phi^2/\pi^2$ on $[0,\pi]$; so the tail lies in $[0,6(\pi/8)^{3/2}2^{-60}]$. The program then solves~\eqref{eq:system} in ball arithmetic, after checking that its determinant is positive, and obtains
+\[
+ \kappa(1)\in4.8546699433116\pm8\cdot10^{-15},\qquad \kappa(2)\in5.8096068761552\pm4\cdot10^{-14},
+\]
+with escape probabilities $H(2e_1)=0.58909582266855\ldots$ and $H(e_1+e_2)=0.45955978724681\ldots$ for $h=1$, and $H(2e_1)=0.50165988664218\ldots$ and $H(e_1+e_2)=0.35871893468572\ldots$ for $h=2$. It checks that the value for $h=2$ overlaps $3/(G(0)-1)$ computed from
+\[
+ G(0)=\frac{(\sqrt3-1)\,\Gamma(\frac1{24})^2\,\Gamma(\frac{11}{24})^2}{32\pi^3}=1.51638605915197801\ldots,
+\]
+the Gamma-function form of Watson's integral due to Glasser and Zucker~\cite{GZ77} and Borwein and Zucker~\cite{BZ92}, as quoted in~\cite[Section~1.1]{Gut10}; this gives $\kappa(2)=5.80960687615516642\ldots$. The output is \texttt{data/certificate\_arb.txt}. The program \texttt{certify.py} computes the same quantities independently with fixed Gauss--Legendre rules on dyadic panels and a stated error term per panel (output \texttt{data/certificate.txt}); since we do not prove its per-panel error terms, we rely on \texttt{certify\_arb.py} for the enclosures, and the two agree to all printed digits.
+\end{remark}
+
+\begin{remark}[Finite $R$, other clocks and dimensions]\label{rem:rates}
+The program \texttt{rates.py} computes $H_R$ and $\kappa_R$ for $d=3$ and $R\in\{3,4,6,8,12,20,32\}$ by solving the Dirichlet problem for the $\theta$-walk on the orbits of the cube $\{|x|_\infty<R\}$, and $\kappa$ for $d=3,4,5$ from~\eqref{eq:system} with floating-point quadrature; it checks $\kappa(2)=d/(G(0)-1)$ in each dimension. The output is \texttt{data/rates.tsv}. For example, in $d=3$ and for $R=3,6,32$, $\kappa_R=6.3090537649$, $5.4743034446$, $4.9593214817$ for $h=1$ and $\kappa_R=8.0270270270$, $6.7199086998$, $5.9601168215$ for $h=2$; $\kappa(3/2)=5.4509422552$; and $\kappa(1),\kappa(2)$ equal $12.8500808444$, $16.7037544408$ in $d=4$ and $23.5864445779$, $31.9881004593$ in $d=5$. These values are not certified.
+\end{remark}
+
+\begin{remark}[Exact values and a check of Lemma~\ref{lem:activation}]\label{rem:exact}
+The program \texttt{exact\_check.py} rebuilds, in rational arithmetic, the outcome rates of an activation from the site rates, by enumerating all birth sites and all death cascades, and checks that they are those of Lemma~\ref{lem:activation} at every orbit of the cube. It then computes $\kappa_R$ exactly for $(d,R)=(2,3),(2,4),(3,3),(3,4),(4,3)$ and $h\in\{1,3/2,2\}$, and checks the trial decomposition of Section~\ref{sec:founder} against the formula for $\kappa_R$. For example, for $d=3$ and $R=3$, $\kappa_R=651618/103283$ for $h=1$ and $\kappa_R=297/37$ for $h=2$, in agreement with Remark~\ref{rem:rates}. The output is \texttt{data/exact.tsv}. The program \texttt{check\_activations.py} computes the expected number of activations of Lemma~\ref{lem:excursion}(2) exactly for $d=3$, $R\in\{3,6,10\}$, $h\in\{1,2\}$; its maximum over the cube and over $h$ is $11.8$, $63.5$ and $201.7$ against the bound $2dR^2=54$, $216$, $600$ (output \texttt{data/activations.txt}).
+\end{remark}
+
+\begin{remark}[Simulation of Theorem~\ref{thm:first}]\label{rem:simulation}
+The program \texttt{microscopic.cpp} simulates the process on $\mathbb Z^3$ from one particle exactly (kinetic Monte Carlo, all births allowed) for $h\in\{1,2\}$, $R\in\{3,6\}$ and $p\in\{0.02,0.005,0.00125\}$, with $3000$ runs each, and records how many runs have $p^2\tau_R$ beyond the median and beyond twice the median of the exponential law with rate $\kappa_R$ (output \texttt{data/microscopic.tsv}); \texttt{summarize\_simulation.py} converts the counts to fractions and binomial $z$-scores (\texttt{data/simulation\_summary.txt}). For $pR^2=0.011$ the fractions are $0.503,0.257$ ($h=1$) and $0.507,0.253$ ($h=2$), against $1/2$ and $1/4$. For larger $pR^2$ the excess over $1/2$ is significant and of the order of $pR^2$, for example $0.545$ and $0.572$ at $pR^2=0.045$, $R=6$, as expected from the omitted time and the discrepancy in the proof, which are of order $pR^2$, and in line with the order $p(1+R^2)$ of the bound in Theorem~\ref{thm:first}.
+\end{remark}
+
+\begin{remark}[Population at a fixed time]\label{rem:population}
+In the mode \texttt{population}, \texttt{microscopic.cpp} runs $4000$ simulations from one particle up to rescaled time $s=\log2/\kappa$, at which the geometric law of Remark~\ref{rem:bbm} gives probabilities $1/2$, $1/4$, $1/4$ for one, two and at least three occupied sites (output \texttt{data/population.tsv}). At $p=0.0003125$ the observed fractions are $0.483,0.255,0.263$ for $h=1$ and $0.486,0.261,0.253$ for $h=2$; at larger $p$ the deficit of single particles is larger, as expected from the slow convergence $\kappa_R-\kappa=O(R^{2-d})$ and the transient adjacent pairs. This concerns the conjecture of Remark~\ref{rem:bbm} only.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{Aldous's Problem~A for the constrained Ising model.} Show that, around a stationary reference particle, the time-rescaled lineages converge in finite-dimensional distributions to the limit with Poisson splits and merges of rate $\kappa$ each, recursively~\cite{AldOP}. The proof of Theorem~\ref{thm:stationary} stops at the first moment. Lemma~\ref{lem:palm} gives the law of the configuration seen from one event, and Lemmas~\ref{lem:future}--\ref{lem:past} control it only on the window of microscopic length $M/p$ with $M\ll p^{-1}$, whereas successive events along a lineage are separated by times of order $p^{-2}$. Over such times a particle travels a distance of order $p^{-1/2}$, much larger than the typical spacing $p^{-1/d}$, and it comes close to other particles a number of times of order one; these encounters produce the merges. Controlling them requires the law of the environment along the lineage over times of order $p^{-2}$, which neither the locality bound of Lemma~\ref{lem:contact} nor reversibility at a single time provides. The problem is listed as open on Aldous's page~\cite{AldOP}.
+\item \emph{Forward genealogy.} Prove the branching Brownian motion limit of Remark~\ref{rem:bbm}. The proof of Theorem~\ref{thm:first} controls one family until its first separated split. To iterate it with the strong Markov property at $\tau_R$, one needs a bound, summable over the splits in a bounded rescaled time interval, on the probability that families created at different times interact, including siblings that first separate to distance $R$ and later return within distance $2$. The latter has probability $O(R^{2-d})$ for one pair, which tends to $0$ for any $R\to\infty$ (for instance $R=p^{-a}$, $0<a<1/2$, is allowed by Theorem~\ref{thm:first}), so it does not by itself obstruct the iteration over the finitely many splits of a bounded time interval. Moreover the comparison process of Section~\ref{sec:founder} is built for a single family; with several families present, their death-only phases overlap and the coupling has to be set up again.
+\item \emph{Two dimensions.} Determine the time scale and the limit of the first separated split in $d=2$. Lemma~\ref{lem:monotone} fails there: simple random walk visits $A$ almost surely, so $H\equiv0$ and $\kappa=0$, in agreement with~\cite[Section~4.3]{JMS06}, and $\bar H_R$ decays like $1/\log R$. The bound $q\ge c_dp$ in the proof of Theorem~\ref{thm:first} becomes $q\ge cp/\log R$, the error bound deteriorates by a factor of order $\log R$, and there is no canonical choice of $R$ at which a split becomes irreversible. In $d=2$ the spectral gap of the stationary process with $h=1$ lies between $C^{-1}q^2/\log(1/q)$ and $Cq^2$~\cite[Theorem~6.4 of the arXiv version]{CMRT08}, Shapira conjectures that the gap is of order $q^2/\log(1/q)$~\cite[Remark~1.4]{Sha20} and proves that the expected persistence time is at least $Cq^{-2}\log(1/q)$~\cite[Theorem~1.2]{Sha20}; this is consistent with splits at rate of order $p^2/\log(1/p)$. The mixing time results of Pillai and Smith in $d=2$~\cite{PS19} do not address the split law.
+\item \emph{Sharpness of the error in Theorem~\ref{thm:first}.} Is the order $p(1+R^2)$ attained, that is, is $\sup_t|\Pb(p^2\tau_R>t)-e^{-\kappa_Rt}|\ge c_dp(1+R^2)$ for $R\ge3$ and small $p(1+R^2)$, as the simulations of Remark~\ref{rem:simulation} suggest? The proof of Theorem~\ref{thm:first} stops at upper bounds: it controls the time $V$ spent outside singletons and the discrepancy between $\eta$ and $\zeta$ only from above. The natural source of an error of this order is the successful excursion: it has to travel from distance $2$ to sup-distance $R$, which takes a time of order $R^2/p$, that is of order $pR^2$ after rescaling, whereas a failed excursion reaches distance $r$ only with probability $O(r^{2-d})$. A lower bound would need to show that this delay shifts the law of $p^2\tau_R$ (a lower bound on $\mathbb EV$ alone does not suffice), together with an estimate showing that the discrepancy between $\eta$ and $\zeta$, whose probability is of the same order $p(1+R^2)$ and which can shorten or lengthen $\tau_R$, does not cancel this delay.
+\item \emph{A wider window in Theorem~\ref{thm:stationary}.} Does $I_{p,R}/p^3-\kappa_R\to0$ hold whenever $pR^2\to0$, the condition of Theorem~\ref{thm:first}, rather than $pR^{2d}\to0$? The proof stops at the locality bound of Lemma~\ref{lem:contact}, which uses birth chains and therefore controls the spread of a family only ballistically: a family is confined to a box of side of order $M$ during time $M/p$, while it actually spreads diffusively, over distance of order $\sqrt M$. A diffusive bound would let the cube in Lemma~\ref{lem:future} have side of order $R+\sqrt M$, but since the excursion needs $M\gg R^2$ this still costs $p(R+\sqrt M)^d\ge pR^d$ and gives only the condition $pR^d\to0$. Reaching $pR^2\to0$ would require controlling outsiders only near the sites actually visited by the family, of which there are of order $R^2$ during an excursion to distance $R$ in $d\ge3$.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The source of the paper, the programs and their outputs are in the repository \url{https://github.com/yspennstate/constrained-ising-split-rate}. The programs of Section~\ref{sec:numerics}, which compute the escape probabilities and the constants $\kappa_R$ and $\kappa$, certify the enclosures of $\kappa$ in $d=3$, check Lemma~\ref{lem:activation} in exact arithmetic and simulate the process, are in the directory \texttt{code/} distributed with the source of this paper, and their outputs are in the directory \texttt{data/}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:first} and~\ref{thm:stationary}, Proposition~\ref{prop:constants} and the programs of Section~\ref{sec:numerics} other than \texttt{certify\_arb.py} and \texttt{summarize\_simulation.py} were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and these two programs. No proof assistant was used. The model goes back to Fredrickson and Andersen~\cite{FA84}, and the constrained Ising model as studied here and the question are due to Aldous~\cite{AldSlides,AldOP}; the per-edge split coefficient, its three-dimensional value, the escape-probability formula and the geometric population law are due to Jack, Mayer and Sollich~\cite{JMS06}; the mixing bounds for the per-site process are due to Pillai and Smith~\cite{PS17,PS19}; the spectral gap bounds are due to Cancrini, Martinelli, Roberto and Toninelli~\cite{CMRT08} and Shapira~\cite{Sha20}; the Green function bound is taken from Lawler and Limic~\cite{LL10}; Watson's integral and its Gamma-function form are due to Watson~\cite{Wat39}, Glasser and Zucker~\cite{GZ77} and Borwein and Zucker~\cite{BZ92}; and the validated integration is that of Johansson's Arb library~\cite{Joh17,Joh18}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AldOP}
+D.~Aldous,
+\emph{The low-density limit of coalescing branching random walk},
+open problem page, posted 2012, updated March 2018,
+\url{https://www.stat.berkeley.edu/~aldous/Research/OP/cbrw.html}.
+
+\bibitem{AldSlides}
+D.~Aldous,
+\emph{The constrained Ising model as an algorithm for storage in dynamic graphs} (title of the link on~\cite{AldOP}),
+lecture slides, c.~2005,
+\url{https://www.stat.berkeley.edu/~aldous/Talks/persi-ising.pdf}.
+
+\bibitem{Blo15}
+O.~Blondel,
+\emph{Tracer diffusion at low temperature in kinetically constrained models},
+Ann.\ Appl.\ Probab.\ \textbf{25} (2015), 1079--1107. \url{https://doi.org/10.1214/14-AAP1017}; arXiv:1306.6500.
+
+\bibitem{BZ92}
+J.~M.~Borwein and I.~J.~Zucker,
+\emph{Fast evaluation of the gamma function for small rational fractions using complete elliptic integrals of the first kind},
+IMA J.\ Numer.\ Anal.\ \textbf{12} (1992), 519--526. \url{https://doi.org/10.1093/imanum/12.4.519}
+
+\bibitem{CMRT08}
+N.~Cancrini, F.~Martinelli, C.~Roberto and C.~Toninelli,
+\emph{Kinetically constrained spin models},
+Probab.\ Theory Related Fields \textbf{140} (2008), 459--504. \url{https://doi.org/10.1007/s00440-007-0072-3}; arXiv:math/0610106.
+
+\bibitem{Ert22}
+A.~Ertul,
+\emph{Cutoff for the Fredrickson--Andersen one spin facilitated model},
+ALEA Lat.\ Am.\ J.\ Probab.\ Math.\ Stat.\ \textbf{19} (2022), 511--536. \url{https://doi.org/10.30757/ALEA.v19-20}; arXiv:2103.00019.
+
+\bibitem{FA84}
+G.~H.~Fredrickson and H.~C.~Andersen,
+\emph{Kinetic Ising model of the glass transition},
+Phys.\ Rev.\ Lett.\ \textbf{53} (1984), 1244--1247. \url{https://doi.org/10.1103/PhysRevLett.53.1244}
+
+\bibitem{GZ77}
+M.~L.~Glasser and I.~J.~Zucker,
+\emph{Extended Watson integrals for the cubic lattices},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{74} (1977), 1800--1801. \url{https://doi.org/10.1073/pnas.74.5.1800}
+
+\bibitem{Gut10}
+A.~J.~Guttmann,
+\emph{Lattice Green's functions in all dimensions},
+J.\ Phys.\ A \textbf{43} (2010), 305205. \url{https://doi.org/10.1088/1751-8113/43/30/305205}; arXiv:1004.1435.
+
+\bibitem{HMT22}
+I.~Hartarsky, F.~Martinelli and C.~Toninelli,
+\emph{Coalescing and branching simple symmetric exclusion process},
+Ann.\ Appl.\ Probab.\ \textbf{32} (2022), 2841--2859. \url{https://doi.org/10.1214/21-AAP1750}; arXiv:2006.01426.
+
+\bibitem{HT24}
+I.~Hartarsky and F.~Toninelli,
+\emph{Kinetically constrained models out of equilibrium},
+Probab.\ Math.\ Phys.\ \textbf{5} (2024), 461--489. \url{https://doi.org/10.2140/pmp.2024.5.461}; arXiv:2212.08437.
+
+\bibitem{HT25}
+I.~Hartarsky and C.~Toninelli,
+\emph{Kinetically Constrained Models},
+SpringerBriefs Math.\ Phys.\ \textbf{53}, Springer, Cham, 2025. \url{https://doi.org/10.1007/978-3-031-93115-4}
+
+\bibitem{JMS06}
+R.~L.~Jack, P.~Mayer and P.~Sollich,
+\emph{Mappings between reaction--diffusion and kinetically constrained systems: $A+A\leftrightarrow A$ and the Fredrickson--Andersen model have upper critical dimension $d_c=2$},
+J.\ Stat.\ Mech.\ (2006), P03006. \url{https://doi.org/10.1088/1742-5468/2006/03/P03006}; arXiv:cond-mat/0601529.
+
+\bibitem{Joh17}
+F.~Johansson,
+\emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic},
+IEEE Trans.\ Comput.\ \textbf{66} (2017), 1281--1292. \url{https://doi.org/10.1109/TC.2017.2690633}
+
+\bibitem{Joh18}
+F.~Johansson,
+\emph{Numerical integration in arbitrary-precision ball arithmetic},
+in: Mathematical Software -- ICMS 2018, Lecture Notes in Comput.\ Sci., Springer, 2018, 255--263. \url{https://doi.org/10.1007/978-3-319-96418-8_30}
+
+\bibitem{LL10}
+G.~F.~Lawler and V.~Limic,
+\emph{Random Walk: A Modern Introduction},
+Cambridge Stud.\ Adv.\ Math.\ \textbf{123}, Cambridge University Press, 2010.
+
+\bibitem{MST25}
+F.~Martinelli, A.~Shapira and C.~Toninelli,
+\emph{Long time behaviour of one facilitated kinetically constrained models: results and open problems},
+preprint, 2025, arXiv:2510.20461.
+
+\bibitem{PS17}
+N.~S.~Pillai and A.~Smith,
+\emph{Mixing times for a constrained Ising process on the torus at low density},
+Ann.\ Probab.\ \textbf{45} (2017), 1003--1070. \url{https://doi.org/10.1214/15-AOP1080}; arXiv:1501.05263.
+
+\bibitem{PS19}
+N.~S.~Pillai and A.~Smith,
+\emph{Mixing times for a constrained Ising process on the two-dimensional torus at low density},
+Ann.\ Inst.\ Henri Poincar\'e Probab.\ Stat.\ \textbf{55} (2019), 1649--1678. \url{https://doi.org/10.1214/18-AIHP930}; arXiv:1708.03838.
+
+\bibitem{Sha20}
+A.~Shapira,
+\emph{A note on the Fredrickson--Andersen one spin facilitated model in stationarity},
+preprint, 2020, arXiv:2005.13327.
+
+\bibitem{Swa}
+J.~M.~Swart,
+\emph{A Course in Interacting Particle Systems},
+Cambridge Series in Statistical and Probabilistic Mathematics, Cambridge University Press, 2026, ISBN 978-1-009-84347-8. \url{https://doi.org/10.1017/9781009843485}; arXiv:1703.10007 (section numbers refer to arXiv:1703.10007v5).
+
+\bibitem{Wat39}
+G.~N.~Watson,
+\emph{Three triple integrals},
+Quart.\ J.\ Math.\ Oxford \textbf{10} (1939), 266--276. \url{https://doi.org/10.1093/qmath/os-10.1.266}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
